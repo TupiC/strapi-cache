@@ -65,6 +65,34 @@ export async function invalidateCache(event: any, cacheStore: CacheProvider, str
   }
 }
 
+function getContentTypeGraphqlFieldNames(
+  contentType: { info?: { singularName?: string; pluralName?: string } },
+  strapi: Core.Strapi,
+): string[] {
+  const fallback = [contentType.info?.singularName, contentType.info?.pluralName].filter(
+    (name): name is string => Boolean(name),
+  );
+  try {
+    const naming = strapi.plugin("graphql")?.service("utils")?.naming as
+      | {
+          getFindOneQueryName?: (contentType: unknown) => string;
+          getFindQueryName?: (contentType: unknown) => string;
+          getFindConnectionQueryName?: (contentType: unknown) => string;
+        }
+      | undefined;
+    if (!naming) {
+      return fallback;
+    }
+    return [
+      naming.getFindOneQueryName?.(contentType),
+      naming.getFindQueryName?.(contentType),
+      naming.getFindConnectionQueryName?.(contentType),
+    ].filter((name): name is string => Boolean(name));
+  } catch {
+    return fallback;
+  }
+}
+
 export async function invalidateGraphqlCache(
   event: { model: { uid: string } },
   cacheStore: CacheProvider,
@@ -82,15 +110,20 @@ export async function invalidateGraphqlCache(
       return;
     }
 
-    const singularName = contentType.info.singularName ?? "";
-    const pluralName = contentType.info.pluralName ?? "";
     const dependencies = (strapi.plugin("strapi-cache").config("graphqlDependencies") ??
       {}) as Record<string, string[]>;
     const customFieldNames = Object.entries(dependencies)
       .filter(([, uids]) => uids.includes(model.uid))
       .map(([field]) => field);
     const fieldNames = [
-      ...new Set([singularName, pluralName, ...customFieldNames].filter(Boolean)),
+      ...new Set(
+        [
+          ...getContentTypeGraphqlFieldNames(contentType, strapi),
+          contentType.info.singularName,
+          contentType.info.pluralName,
+          ...customFieldNames,
+        ].filter(Boolean),
+      ),
     ];
 
     if (fieldNames.length === 0) {
