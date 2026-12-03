@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.1](https://github.com/TupiC/strapi-cache/compare/v1.13.0...v1.13.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **graphql-cache:** purge keys using Strapi GraphQL query names ([#150](https://github.com/TupiC/strapi-cache/issues/150)) ([71efc70](https://github.com/TupiC/strapi-cache/commit/71efc709498a57c442c58ec42fb0dfb05351ed20))
+* **graphql:** parse root fields in linear time ([#149](https://github.com/TupiC/strapi-cache/issues/149)) ([71efc70](https://github.com/TupiC/strapi-cache/commit/71efc709498a57c442c58ec42fb0dfb05351ed20))
+
 ## [1.13.0](https://github.com/TupiC/strapi-cache/compare/v1.12.4...v1.13.0) (2026-10-27)
 
 
