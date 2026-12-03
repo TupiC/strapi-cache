@@ -49,27 +49,22 @@ export function getRootFieldsFromQuery(query: string): string[] {
   const fields: string[] = [];
   let depth = 0;
   let i = 0;
+  const field = /[\s,]+|(\w+)\s*/y;
   while (i < query.length) {
     if (query[i] === "{") {
       depth++;
       i++;
-      if (depth === 1) {
-        const rest = query.slice(i);
-        const match = rest.match(/^\s*(\w+)\s*([\(\{])/);
-        if (match) {
-          fields.push(match[1]);
-          i += match[0].length - 1;
-        }
-      }
     } else if (query[i] === "}") {
       depth--;
       i++;
     } else if (depth === 1) {
-      const rest = query.slice(i);
-      const match = rest.match(/^[\s,]*(\w+)\s*([\(\{])/);
+      field.lastIndex = i;
+      const match = field.exec(query);
       if (match) {
-        fields.push(match[1]);
-        i += match[0].length - 1;
+        i = field.lastIndex;
+        if (match[1] && (query[i] === "(" || query[i] === "{")) {
+          fields.push(match[1]);
+        }
       } else {
         i++;
       }

@@ -55,4 +55,15 @@ describe("getRootFieldsFromQuery", () => {
     );
     expect(rootFields).toEqual(["article", "category", "author"]);
   });
+
+  it("should get root fields quickly from a large query", () => {
+    const padding = " ".repeat(80_000);
+    const value = "x".repeat(80_000);
+    const query = `{ foo: article(id: "${value}") { id }${padding}category { id }${padding}}`;
+    const start = performance.now();
+    const rootFields = getRootFieldsFromQuery(query);
+    const elapsed = performance.now() - start;
+    expect(rootFields).toEqual(["article", "category"]);
+    expect(elapsed).toBeLessThan(100);
+  });
 });
