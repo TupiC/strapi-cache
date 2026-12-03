@@ -82,15 +82,21 @@ export async function invalidateGraphqlCache(
       return;
     }
 
-    const singularName = contentType.info.singularName ?? "";
-    const pluralName = contentType.info.pluralName ?? "";
     const dependencies = (strapi.plugin("strapi-cache").config("graphqlDependencies") ??
       {}) as Record<string, string[]>;
     const customFieldNames = Object.entries(dependencies)
       .filter(([, uids]) => uids.includes(model.uid))
       .map(([field]) => field);
+    const { naming } = strapi.plugin("graphql").service("utils");
     const fieldNames = [
-      ...new Set([singularName, pluralName, ...customFieldNames].filter(Boolean)),
+      ...new Set(
+        [
+          naming.getFindOneQueryName(contentType),
+          naming.getFindQueryName(contentType),
+          naming.getFindConnectionQueryName(contentType),
+          ...customFieldNames,
+        ].filter(Boolean),
+      ),
     ];
 
     if (fieldNames.length === 0) {
