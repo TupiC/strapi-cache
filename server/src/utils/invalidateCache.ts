@@ -65,34 +65,6 @@ export async function invalidateCache(event: any, cacheStore: CacheProvider, str
   }
 }
 
-function getContentTypeGraphqlFieldNames(
-  contentType: { info?: { singularName?: string; pluralName?: string } },
-  strapi: Core.Strapi,
-): string[] {
-  const fallback = [contentType.info?.singularName, contentType.info?.pluralName].filter(
-    (name): name is string => Boolean(name),
-  );
-  try {
-    const naming = strapi.plugin("graphql")?.service("utils")?.naming as
-      | {
-          getFindOneQueryName?: (contentType: unknown) => string;
-          getFindQueryName?: (contentType: unknown) => string;
-          getFindConnectionQueryName?: (contentType: unknown) => string;
-        }
-      | undefined;
-    if (!naming) {
-      return fallback;
-    }
-    return [
-      naming.getFindOneQueryName?.(contentType),
-      naming.getFindQueryName?.(contentType),
-      naming.getFindConnectionQueryName?.(contentType),
-    ].filter((name): name is string => Boolean(name));
-  } catch {
-    return fallback;
-  }
-}
-
 export async function invalidateGraphqlCache(
   event: { model: { uid: string } },
   cacheStore: CacheProvider,
@@ -115,12 +87,13 @@ export async function invalidateGraphqlCache(
     const customFieldNames = Object.entries(dependencies)
       .filter(([, uids]) => uids.includes(model.uid))
       .map(([field]) => field);
+    const { naming } = strapi.plugin("graphql").service("utils");
     const fieldNames = [
       ...new Set(
         [
-          ...getContentTypeGraphqlFieldNames(contentType, strapi),
-          contentType.info.singularName,
-          contentType.info.pluralName,
+          naming.getFindOneQueryName(contentType),
+          naming.getFindQueryName(contentType),
+          naming.getFindConnectionQueryName(contentType),
           ...customFieldNames,
         ].filter(Boolean),
       ),

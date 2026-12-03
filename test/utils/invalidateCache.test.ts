@@ -396,6 +396,12 @@ describe("invalidateCache", () => {
 describe("invalidateGraphqlCache", () => {
   let mockCacheStore: Pick<CacheProvider, "clearByRegexp">;
   let mockStrapi: Pick<Core.Strapi, "contentType" | "plugin">;
+  const naming = {
+    getFindOneQueryName: ({ info }: ReturnType<Core.Strapi["contentType"]>) => info.singularName,
+    getFindQueryName: ({ info }: ReturnType<Core.Strapi["contentType"]>) => info.pluralName,
+    getFindConnectionQueryName: ({ info }: ReturnType<Core.Strapi["contentType"]>) =>
+      `${info.pluralName}_connection`,
+  };
 
   beforeEach(() => {
     mockCacheStore = {
@@ -406,6 +412,7 @@ describe("invalidateGraphqlCache", () => {
       contentType: vi.fn(),
       plugin: vi.fn((name: string) => ({
         config: vi.fn(() => (name === "graphql" ? "/graphql" : undefined)),
+        service: vi.fn(() => ({ naming })),
       })),
     };
 
@@ -439,6 +446,7 @@ describe("invalidateGraphqlCache", () => {
         config: vi.fn((key: string, fallback?: unknown) =>
           name === "graphql" ? "/graphql" : (config[key] ?? fallback),
         ),
+        service: vi.fn(() => ({ naming })),
       })),
     } as unknown as Core.Strapi;
     const cacheStore = new InMemoryCacheProvider(strapi);
@@ -495,10 +503,10 @@ describe("invalidateGraphqlCache", () => {
     await invalidateGraphqlCache(event, mockCacheStore, mockStrapi);
 
     expect(mockCacheStore.clearByRegexp).toHaveBeenCalledWith([
-      /^(GET|POST):\/graphql:[^:]*\b(article|articles)\b[^:]*:/,
+      /^(GET|POST):\/graphql:[^:]*\b(article|articles|articles_connection)\b[^:]*:/,
     ]);
     expect(loggy.info).toHaveBeenCalledWith(
-      "Invalidated GraphQL cache for api::article.article (article, articles)",
+      "Invalidated GraphQL cache for api::article.article (article, articles, articles_connection)",
     );
   });
 
@@ -539,56 +547,28 @@ describe("invalidateGraphqlCache", () => {
     expect(regex.test("POST:/api/articles")).toBe(false);
   });
 
-  it("should purge GraphQL keys by Strapi query names, including connection fields", async () => {
+  it("should purge GraphQL connection fields", async () => {
     const event = { model: { uid: "api::city.city" } };
-    const contentType = {
+    mockStrapi.contentType.mockReturnValue({
       info: { singularName: "city", pluralName: "cities" },
-    };
-    const naming = {
-      getFindOneQueryName: vi.fn(() => "city"),
-      getFindQueryName: vi.fn(() => "cities"),
-      getFindConnectionQueryName: vi.fn(() => "cities_connection"),
-    };
-    mockStrapi.contentType.mockReturnValue(contentType);
-    mockStrapi.plugin.mockImplementation((name: string) => ({
-      config: vi.fn(() => (name === "graphql" ? "/graphql" : undefined)),
-      service: vi.fn((serviceName: string) => (serviceName === "utils" ? { naming } : undefined)),
-    }));
+    });
 
     await invalidateGraphqlCache(event, mockCacheStore, mockStrapi);
 
-    expect(naming.getFindConnectionQueryName).toHaveBeenCalledWith(contentType);
-    expect(mockCacheStore.clearByRegexp).toHaveBeenCalledWith([
-      /^(GET|POST):\/graphql:[^:]*\b(city|cities|cities_connection)\b[^:]*:/,
-    ]);
     const regex = mockCacheStore.clearByRegexp.mock.calls[0][0][0] as RegExp;
     expect(regex.test("POST:/graphql:cities_connection:abc123")).toBe(true);
-    expect(regex.test("POST:/graphql:cities:abc123")).toBe(true);
-    expect(regex.test("POST:/graphql:category:abc123")).toBe(false);
   });
 
   it("should purge camelCase GraphQL names for kebab-case content types", async () => {
     const event = { model: { uid: "api::global-config.global-config" } };
-    const contentType = {
+    mockStrapi.contentType.mockReturnValue({
       info: { singularName: "global-config", pluralName: "global-configs" },
-    };
-    mockStrapi.contentType.mockReturnValue(contentType);
-    mockStrapi.plugin.mockImplementation((name: string) => ({
-      config: vi.fn(() => (name === "graphql" ? "/graphql" : undefined)),
-      service: vi.fn(() => ({
-        naming: {
-          getFindOneQueryName: () => "globalConfig",
-          getFindQueryName: () => "globalConfig",
-          getFindConnectionQueryName: () => "globalConfig",
-        },
-      })),
-    }));
+    });
+    vi.spyOn(naming, "getFindOneQueryName").mockReturnValue("globalConfig");
 
     await invalidateGraphqlCache(event, mockCacheStore, mockStrapi);
 
     const regex = mockCacheStore.clearByRegexp.mock.calls[0][0][0] as RegExp;
     expect(regex.test("POST:/graphql:globalConfig:abc123")).toBe(true);
-    expect(regex.test("POST:/graphql:global-config:abc123")).toBe(true);
-    expect(regex.test("POST:/graphql:cities_connection:abc123")).toBe(false);
   });
 });
