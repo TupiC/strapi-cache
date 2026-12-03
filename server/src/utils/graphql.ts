@@ -49,32 +49,54 @@ export function getRootFieldsFromQuery(query: string): string[] {
   const fields: string[] = [];
   let depth = 0;
   let i = 0;
+  const isWord = (c: string) =>
+    (c >= "0" && c <= "9") || (c >= "A" && c <= "Z") || (c >= "a" && c <= "z") || c === "_";
+  const isSpace = (c: string) => c === " " || c === "\t" || c === "\n" || c === "\r";
+
   while (i < query.length) {
-    if (query[i] === "{") {
+    const ch = query[i];
+    if (ch === "{") {
       depth++;
       i++;
-      if (depth === 1) {
-        const rest = query.slice(i);
-        const match = rest.match(/^\s*(\w+)\s*([\(\{])/);
-        if (match) {
-          fields.push(match[1]);
-          i += match[0].length - 1;
-        }
-      }
-    } else if (query[i] === "}") {
+      continue;
+    }
+    if (ch === "}") {
       depth--;
       i++;
-    } else if (depth === 1) {
-      const rest = query.slice(i);
-      const match = rest.match(/^[\s,]*(\w+)\s*([\(\{])/);
-      if (match) {
-        fields.push(match[1]);
-        i += match[0].length - 1;
-      } else {
-        i++;
-      }
-    } else {
+      continue;
+    }
+    if (depth !== 1) {
       i++;
+      continue;
+    }
+
+    while (i < query.length && (isSpace(query[i]) || query[i] === ",")) {
+      i++;
+    }
+    if (i >= query.length) {
+      break;
+    }
+    if (query[i] === "{" || query[i] === "}") {
+      continue;
+    }
+    if (!isWord(query[i])) {
+      i++;
+      continue;
+    }
+
+    const start = i;
+    i++;
+    while (i < query.length && isWord(query[i])) {
+      i++;
+    }
+    let j = i;
+    while (j < query.length && isSpace(query[j])) {
+      j++;
+    }
+    if (j < query.length && (query[j] === "(" || query[j] === "{")) {
+      fields.push(query.slice(start, i));
+      i = j;
+      continue;
     }
   }
   return fields;
