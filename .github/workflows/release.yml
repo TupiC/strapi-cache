@@ -30,6 +30,39 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           release-type: node
 
+      - name: Add contributors to release notes
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          prev=$(gh api "repos/$REPO/releases?per_page=100" \
+            --jq "[.[] | select(.draft | not) | select(.tag_name != \"$TAG\")][0].tag_name")
+          if [ -z "$prev" ]; then
+            echo "No previous release found, skipping"
+            exit 0
+          fi
+
+          logins=$(gh api "repos/$REPO/compare/$prev...$TAG?per_page=100" --paginate \
+            --jq '.commits[] | select(.author != null and .author.type != "Bot" and (.author.login | endswith("[bot]") | not)) | .author.login' \
+            | sort -fu)
+          if [ -z "$logins" ]; then
+            echo "No contributors found between $prev and $TAG"
+            exit 0
+          fi
+
+          body=$(gh release view "$TAG" --repo "$REPO" --json body --jq .body)
+          case "$body" in
+            *"### Contributors"*) echo "Contributors already listed"; exit 0 ;;
+          esac
+
+          {
+            printf '%s\n\n### Contributors\n\n' "$body"
+            printf '%s\n' "$logins" | sed 's/^/* @/'
+          } > "$RUNNER_TEMP/release-notes.md"
+          gh release edit "$TAG" --repo "$REPO" --notes-file "$RUNNER_TEMP/release-notes.md"
+
   publish-npm:
     runs-on: ubuntu-latest
     needs: release-please
