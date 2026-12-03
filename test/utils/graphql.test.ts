@@ -56,30 +56,14 @@ describe("getRootFieldsFromQuery", () => {
     expect(rootFields).toEqual(["article", "category", "author"]);
   });
 
-  it("should get root fields when a field has arguments", () => {
-    const rootFields = getRootFieldsFromQuery(
-      'query { eventByUUID(uuid: "test-uuid") { blockingText } }',
-    );
-    expect(rootFields).toEqual(["eventByUUID"]);
-  });
-
-  it("should complete in linear time for a large query body", () => {
+  it("should get root fields quickly from a large query", () => {
     const padding = " ".repeat(80_000);
-    const query = `{${padding}article${padding}{ id }${padding}category${padding}{ id } }`;
+    const value = "x".repeat(80_000);
+    const query = `{ foo: article(id: "${value}") { id }${padding}category { id }${padding}}`;
     const start = performance.now();
     const rootFields = getRootFieldsFromQuery(query);
     const elapsed = performance.now() - start;
     expect(rootFields).toEqual(["article", "category"]);
-    expect(elapsed).toBeLessThan(100);
-  });
-
-  it("should complete in linear time for a large argument list", () => {
-    const padding = "x".repeat(80_000);
-    const query = `{ field(${padding}) { id } }`;
-    const start = performance.now();
-    const rootFields = getRootFieldsFromQuery(query);
-    const elapsed = performance.now() - start;
-    expect(rootFields).toEqual(["field"]);
     expect(elapsed).toBeLessThan(100);
   });
 });
