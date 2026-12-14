@@ -1,6 +1,6 @@
 {
   "name": "strapi-cache",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "description": "Redis, Valkey and in-memory API cache for Strapi v5: caches REST and GraphQL responses with automatic invalidation",
   "keywords": [
     "api cache",

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.2](https://github.com/TupiC/strapi-cache/compare/v1.13.1...v1.13.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **memory:** enforce the size option as the cache's byte limit ([d7baeb0](https://github.com/TupiC/strapi-cache/commit/d7baeb08d1dc559a5a7fa8128ab84cac4057e04a))
+
 ## [1.13.1](https://github.com/TupiC/strapi-cache/compare/v1.13.0...v1.13.1) (2026-12-03)
 
 
