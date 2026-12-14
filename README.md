@@ -2,6 +2,8 @@
 
 **strapi-cache is a response cache plugin for Strapi v5 that caches REST and GraphQL API responses in memory, Redis, Redis Cluster or Valkey, and invalidates them automatically when content changes.** It is a single npm package: install it, set `enabled: true`, and every public `GET /api/*` request is cached with no further configuration.
 
+**📖 Documentation: [tupic.github.io/strapi-cache](https://tupic.github.io/strapi-cache/)**
+
 [![npm version](https://img.shields.io/npm/v/strapi-cache)](https://www.npmjs.com/package/strapi-cache)
 [![npm downloads](https://img.shields.io/npm/dm/strapi-cache)](https://www.npmjs.com/package/strapi-cache)
 ![Strapi Version](https://img.shields.io/badge/strapi-v5-blue)
@@ -204,11 +206,10 @@ Use `onPurge` to purge an external cache whenever the plugin purges its own:
 
 ## Routes
 
-The plugin adds four admin routes:
+The plugin adds three admin routes:
 
 - `POST /strapi-cache/purge-cache` (purges the whole cache)
 - `POST /strapi-cache/purge-cache/key` (purges cache entries that have the key in the cache key, expects JSON body with `key` field)
-- `GET /strapi-cache/cacheable-routes` (returns the cacheable routes defined in the config)
 - `GET /strapi-cache/config` (returns the current plugin config)
 
 All of these routes are protected by the policies `admin::isAuthenticatedAdmin` and `plugin::strapi-cache.purge-cache`. The `plugin::strapi-cache.purge-cache` policy can be managed in the plugin's permissions section under the settings.
