@@ -26,7 +26,7 @@
     "strapi5",
     "valkey"
   ],
-  "homepage": "https://github.com/TupiC/strapi-cache#readme",
+  "homepage": "https://tupic.github.io/strapi-cache/",
   "bugs": {
     "url": "https://github.com/TupiC/strapi-cache/issues"
   },

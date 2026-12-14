@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="strapi-cache logo">
+  <rect x="10" y="10" width="44" height="44" rx="0" fill="none"/>
+  <path d="M12 16c0-4.4 9-8 20-8s20 3.6 20 8v32c0 4.4-9 8-20 8s-20-3.6-20-8z" fill="#4945ff"/>
+  <ellipse cx="32" cy="16" rx="20" ry="8" fill="#8b88ff"/>
+  <path d="M12 28c0 4.4 9 8 20 8s20-3.6 20-8M12 40c0 4.4 9 8 20 8s20-3.6 20-8" fill="none" stroke="#12122a" stroke-opacity=".35" stroke-width="2.5"/>
+  <path d="M36 20 22 38h9l-3 14 15-20h-9z" fill="#22d3ee" stroke="#12122a" stroke-width="2" stroke-linejoin="round"/>
+</svg>
