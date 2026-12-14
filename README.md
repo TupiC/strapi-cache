@@ -40,7 +40,7 @@ yarn add strapi-cache
 ```javascript
 // config/plugins.{js,ts}
 'strapi-cache': {
-  enabled: true,
+  enabled: true, // do not use ENV vars like env("CACHE_ENABLED") === "true" for this as it prevents Strapi from bundling the plugin code in production
 },
 ```
 
@@ -129,7 +129,7 @@ Possible configuration keys are listed below; omitted keys keep the plugin defau
 | `autoPurgeCacheOnStart`   | Clear the cache when Strapi starts                                                                                                                                                                                                                                                                                                                     | `true` or `false` (default: `true`)                                                                                           |
 | `disableAdminPopups`      | Turn off admin UI notifications for cache actions                                                                                                                                                                                                                                                                                                      | `true` or `false` (default: `false`)                                                                                          |
 | `disableAdminButtons`     | Hide manual purge controls in the admin (list and edit views), either globally or for specific REST content type paths                                                                                                                                                                                                                                 | `true`, `false`, or an array of paths such as `['/api/products', '/api/tags']` (default: `false`)                             |
-| `onPurge`                 | Hook called after the cache was purged by the admin buttons or by automatic invalidation, e.g. to also purge a CDN. Receives `{ scope: 'all' \| 'key' \| 'rest' \| 'graphql', source: 'admin' \| 'auto', key? }`. Errors thrown by the hook are logged and do not affect the purge | Function `(event) => void \| Promise<void>` (default: unset) |
+| `onPurge`                 | Hook called after the cache was purged by the admin buttons or by automatic invalidation, e.g. to also purge a CDN. Receives `{ scope: 'all' \| 'key' \| 'rest' \| 'graphql', source: 'admin' \| 'auto', key? }`. Errors thrown by the hook are logged and do not affect the purge                                                                     | Function `(event) => void \| Promise<void>` (default: unset)                                                                  |
 
 ### Purging a CDN (e.g. Cloudflare)
 
