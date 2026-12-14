@@ -1,13 +1,35 @@
 {
   "name": "strapi-cache",
   "version": "1.13.1",
-  "description": "An LRU-Cache plugin for strapi v5",
+  "description": "Redis, Valkey and in-memory API cache for Strapi v5: caches REST and GraphQL responses with automatic invalidation",
   "keywords": [
+    "api cache",
+    "cache",
+    "cache invalidation",
+    "cdn purge",
+    "graphql cache",
+    "http cache",
+    "lru-cache",
+    "redis",
+    "redis cluster",
+    "response cache",
+    "strapi",
     "strapi 5 cache",
     "strapi cache",
+    "strapi graphql cache",
+    "strapi redis",
     "strapi rest cache",
-    "strapi v5 cache plugin"
+    "strapi v5 cache plugin",
+    "strapi valkey",
+    "strapi-plugin",
+    "strapi-v5",
+    "strapi5",
+    "valkey"
   ],
+  "homepage": "https://github.com/TupiC/strapi-cache#readme",
+  "bugs": {
+    "url": "https://github.com/TupiC/strapi-cache/issues"
+  },
   "license": "MIT",
   "author": "TupiC <christoph.tupi@gmail.com>",
   "repository": {
@@ -98,6 +120,6 @@
     "kind": "plugin",
     "name": "strapi-cache",
     "displayName": "Strapi Cache",
-    "description": "An LRU-Cache plugin for strapi v5"
+    "description": "Redis, Valkey and in-memory API cache for Strapi v5: caches REST and GraphQL responses with automatic invalidation"
   }
 }
