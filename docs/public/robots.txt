@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tupic.github.io/strapi-cache/sitemap.xml
