@@ -76,7 +76,7 @@
     "supertest": "^7.2.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3",
-    "vitest": "^3.1.1"
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "@strapi/strapi": "^5.0.0",
@@ -91,8 +91,11 @@
     "@swc/core-linux-x64-gnu": "*"
   },
   "overrides": {
-    "nodemailer": "9.1.1",
-    "sharp": "0.35.4"
+    "glob@>=13": "14.0.9",
+    "minimatch@>=7": "11.0.13",
+    "nodemailer": "10.6.7",
+    "sharp": "0.35.6",
+    "tar": "8.1.8"
   },
   "strapi": {
     "kind": "plugin",
