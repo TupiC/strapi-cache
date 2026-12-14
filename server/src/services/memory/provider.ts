@@ -25,8 +25,12 @@ export class InMemoryCacheProvider implements CacheProvider {
     this.provider = new LRUCache({
       max,
       ttl,
-      size,
       allowStale,
+      // `size` caps the total bytes of cached bodies; entries larger than it are not stored
+      ...(size > 0 && {
+        maxSize: size,
+        sizeCalculation: (entry) => Math.max(1, Buffer.byteLength(entry?.body ?? "")),
+      }),
     });
 
     loggy.info("Provider initialized");
