@@ -140,3 +140,7 @@ yarn-error.log
 coverage
 .yalc/
 yalc.lock
+
+# Docs site
+docs/.vitepress/dist
+docs/.vitepress/cache
